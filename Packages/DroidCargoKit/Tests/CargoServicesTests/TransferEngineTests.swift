@@ -124,8 +124,12 @@ final class FakeSession: DeviceSession, @unchecked Sendable {
         }
     }
 
+    /// `rm -rf`: the item and everything inside it.
     func remove(_ path: String) async throws {
-        lock.withLock { _ = files.removeValue(forKey: path) }
+        lock.withLock {
+            files = files.filter { $0.key != path && !$0.key.hasPrefix(path + "/") }
+            folders = folders.filter { $0 != path && !$0.hasPrefix(path + "/") }
+        }
     }
 
     func notifyMediaScanner(_ paths: [String]) async {}

@@ -53,6 +53,17 @@ struct PlaceOperationTests {
         #expect(try await fake.stat("/sdcard/DCIM/a.jpg") == nil)
     }
 
+    @Test(arguments: [PlaceMode.move, .copy])
+    func replaceKeepsFolderHoldingTheItem(_ mode: PlaceMode) async throws {
+        // Pictures/Trip/Trip into Pictures: replacing Pictures/Trip would delete the item itself.
+        let fake = try await session(["/sdcard/Pictures/Trip/Trip/a.jpg"])
+
+        await #expect(throws: MoveError.replacingContainer("Trip")) {
+            try await operation(fake, .replace, mode).run(["/sdcard/Pictures/Trip/Trip"], into: "/sdcard/Pictures")
+        }
+        #expect(fake.data("/sdcard/Pictures/Trip/Trip/a.jpg") != nil)
+    }
+
     @Test func itemAlreadyInFolderIsLeftAlone() async throws {
         let fake = try await session(["/sdcard/Pictures/a.jpg"])
         let moved = try await operation(fake, .keepBoth).run(["/sdcard/Pictures/a.jpg"], into: "/sdcard/Pictures")

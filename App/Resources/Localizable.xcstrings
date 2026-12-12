@@ -4461,6 +4461,22 @@
         }
       }
     },
+    "“%@” can’t be replaced by an item inside it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ kann nicht durch ein Objekt ersetzt werden, das sich darin befindet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” no se puede reemplazar por un elemento que está dentro."
+          }
+        }
+      }
+    },
     "“%@” no longer exists on the device.": {
       "localizations": {
         "de": {

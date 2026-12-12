@@ -10,11 +10,15 @@ public enum PlaceMode: Sendable {
 public enum MoveError: Error, Equatable, LocalizedError {
     /// A folder dropped into itself or one of its subfolders.
     case intoItself(String)
+    /// Replace would delete the folder that holds the item being placed.
+    case replacingContainer(String)
 
     public var errorDescription: String? {
         switch self {
         case .intoItself(let name):
             return String(localized: "“\(name)” can’t be moved into itself.")
+        case .replacingContainer(let name):
+            return String(localized: "“\(name)” can’t be replaced by an item inside it.")
         }
     }
 }
@@ -72,6 +76,10 @@ struct PlaceOperation {
         case .skip:
             return nil
         case .replace:
+            // Trip/Trip pasted next to Trip: removing Trip would delete the item itself.
+            if path.hasPrefix(target + "/") {
+                throw MoveError.replacingContainer(RemotePath.name(target))
+            }
             try await session.remove(target)
             return target
         case .keepBoth:
